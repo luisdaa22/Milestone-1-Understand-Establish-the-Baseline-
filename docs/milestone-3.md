@@ -5,8 +5,8 @@
 - **Team members:**
   - Luis Rodríguez ([@luisdaa22](https://github.com/luisdaa22))
   - Fernando Gallardo ([@GallardoFer](https://github.com/GallardoFer))
-  - _Name_ ([@daneklu](https://github.com/daneklu))
-  - Emmanuel Arias ([@yair91](https://github.com/yair91))
+  - Luis Daniel ([@daneklu](https://github.com/daneklu))
+  - Yair Emmanuel Arias Madera ([@yair91](https://github.com/yair91))
   - Ana Urrutia ([@anaaurrutiaa](https://github.com/anaaurrutiaa))
   - Lide González ([@lide8](https://github.com/lide8))
 - **Store:** Raíz Plant Shop
@@ -185,10 +185,10 @@ The full suite has **112 tests** and runs on every push and pull request in GitH
 | PR | Part | Author |
 |---|---|---|
 | #10 | `source` + `external_order_id` with unique constraint | Fernando Gallardo |
-| #11 | `OrderService` and storefront refactor | Emmanuel Arias |
-| #12 | `PaymentMethod` and `MarketplacePrepaid` | daneklu |
-| #13 | Marketplace API, order views and tests | Emmanuel Arias |
-| this PR | `docs/milestone-3.md` | Emmanuel Arias |
+| #11 | `OrderService` and storefront refactor | Yair Emmanuel Arias Madera |
+| #12 | `PaymentMethod` and `MarketplacePrepaid` | Luis Daniel |
+| #13 | Marketplace API, order views and tests | Yair Emmanuel Arias Madera |
+| this PR | `docs/milestone-3.md` | Yair Emmanuel Arias Madera |
 
 Each PR ran CI before merging, and each one builds on the previous one.
 
