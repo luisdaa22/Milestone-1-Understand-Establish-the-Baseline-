@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -23,8 +23,17 @@ class Product(Base):
 
 class Order(Base):
     __tablename__ = "orders"
+    # A marketplace may resend the same order; this rejects the duplicate.
+    # Storefront orders have no external id (NULL) and NULLs never collide.
+    __table_args__ = (
+        UniqueConstraint("source", "external_order_id", name="uq_orders_source_external_id"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    # Where the order came from: "storefront" (our checkout) or a marketplace name.
+    source: Mapped[str] = mapped_column(String(30), default="storefront")
+    # The order id in the external channel; None for storefront orders.
+    external_order_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     customer_name: Mapped[str] = mapped_column(String(120))
     customer_email: Mapped[str] = mapped_column(String(160))
     # "" for pickup orders; kept NOT NULL so templates never render "None".
