@@ -12,6 +12,6 @@
   <div class="summary-line"><span>{{ order.fulfillment_code|fulfillment_label }}</span><span>{{ order.shipping_cents|money }}</span></div>
   <div class="summary-line total"><span>Total</span><span>{{ order.total_cents|money }}</span></div>
 </section>
-<aside class="summary-card"><h3>Details</h3><p><strong>{{ order.customer_email }}</strong></p><p><strong>Fulfillment:</strong> {{ order.fulfillment_code|fulfillment_label }}</p>{% if order.shipping_address %}<p>{{ order.shipping_address }}</p>{% else %}<p class="muted">Pick up in store — no shipping address.</p>{% endif %}<p class="muted">Payment: {{ order.payment_reference }}<br>Status: {{ order.status }}</p></aside>
+<aside class="summary-card"><h3>Details</h3><p><strong>{{ order.customer_email }}</strong></p><p><strong>Fulfillment:</strong> {{ order.fulfillment_code|fulfillment_label }}</p>{% if order.shipping_address %}<p>{{ order.shipping_address }}</p>{% else %}<p class="muted">Pick up in store — no shipping address.</p>{% endif %}{% if order.external_order_id %}<p><strong>Source:</strong> Marketplace order {{ order.external_order_id }}</p>{% endif %}<p class="muted">Payment: {{ order.payment_reference }}<br>Status: {{ order.status }}</p></aside>
 </div>
 {% endblock %}
