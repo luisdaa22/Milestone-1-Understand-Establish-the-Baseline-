@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -39,6 +39,9 @@ class Order(Base):
     # "" for pickup orders; kept NOT NULL so templates never render "None".
     shipping_address: Mapped[str] = mapped_column(Text)
     fulfillment_code: Mapped[str] = mapped_column(String(30), default="standard")
+    is_gift: Mapped[bool] = mapped_column(Boolean, default=False)
+    # "" when there is no message; NOT NULL like shipping_address.
+    gift_message: Mapped[str] = mapped_column(String(200), default="")
     subtotal_cents: Mapped[int] = mapped_column(Integer)
     shipping_cents: Mapped[int] = mapped_column(Integer)
     total_cents: Mapped[int] = mapped_column(Integer)
