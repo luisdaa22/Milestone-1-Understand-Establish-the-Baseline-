@@ -2,7 +2,17 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -27,6 +37,8 @@ class Order(Base):
     # Storefront orders have no external id (NULL) and NULLs never collide.
     __table_args__ = (
         UniqueConstraint("source", "external_order_id", name="uq_orders_source_external_id"),
+        # Only gift orders may carry a message.
+        CheckConstraint("is_gift OR gift_message = ''", name="ck_orders_gift_message_only_on_gifts"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -39,9 +51,11 @@ class Order(Base):
     # "" for pickup orders; kept NOT NULL so templates never render "None".
     shipping_address: Mapped[str] = mapped_column(Text)
     fulfillment_code: Mapped[str] = mapped_column(String(30), default="standard")
-    is_gift: Mapped[bool] = mapped_column(Boolean, default=False)
+    # server_default too, so the columns could be added to an existing table with ALTER TABLE.
+    is_gift: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # "" when there is no message; NOT NULL like shipping_address.
-    gift_message: Mapped[str] = mapped_column(String(200), default="")
+    # SQLite does not enforce String(200): the 200-character limit lives in OrderService.
+    gift_message: Mapped[str] = mapped_column(String(200), default="", server_default="")
     subtotal_cents: Mapped[int] = mapped_column(Integer)
     shipping_cents: Mapped[int] = mapped_column(Integer)
     total_cents: Mapped[int] = mapped_column(Integer)
