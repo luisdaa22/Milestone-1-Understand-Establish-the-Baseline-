@@ -27,6 +27,10 @@ class EmptyOrder(OrderError):
     pass
 
 
+class GiftMessageTooLong(OrderError):
+    """A gift message exceeds the 200-character limit."""
+
+
 class InvalidFulfillment(OrderError):
     pass
 
@@ -64,6 +68,8 @@ class OrderRequest:
     payment_token: str
     source: str = STOREFRONT
     external_order_id: str | None = None
+    is_gift: bool = False
+    gift_message: str = ""
 
 
 @dataclass
@@ -107,6 +113,11 @@ class OrderService:
         if not all(required):
             raise MissingCustomerData()
 
+        is_gift = bool(request.is_gift)
+        gift_message = request.gift_message.strip() if is_gift else ""
+        if len(gift_message) > 200:
+            raise GiftMessageTooLong("Gift message must be 200 characters or fewer.")
+
         lines = self._resolve_lines(request.lines)
         for product, quantity in lines:
             if quantity > product.stock_quantity:
@@ -128,6 +139,8 @@ class OrderService:
             total_cents=total,
             payment_reference=payment_reference,
             status="confirmed",
+            is_gift=is_gift,
+            gift_message=gift_message,
         )
         self.db.add(order)
         self.db.flush()
