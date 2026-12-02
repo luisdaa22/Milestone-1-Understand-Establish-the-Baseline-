@@ -10,6 +10,7 @@ from store.db import get_session
 from store.models import Order, Product
 from store.ordering import (
     EmptyOrder,
+    GiftMessageTooLong,
     InsufficientStock,
     InvalidFulfillment,
     MissingCustomerData,
@@ -147,3 +148,31 @@ def test_ordering_module_does_not_depend_on_flask():
     imported = {alias.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {(node.module or "").split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
     assert "flask" not in imported
+
+
+def test_accepts_and_saves_gift_message_at_limit_after_trimming(db):
+    message = "a" * 200
+    request = _request(is_gift=True, gift_message=f"  {message}  ")
+    order = OrderService(db, SpyPayment()).place(request).order
+    db.refresh(order)
+    assert order.is_gift is True
+    assert order.gift_message == message
+
+
+def test_rejects_gift_message_over_limit_before_charging(db):
+    payment = SpyPayment()
+    request = _request(is_gift=True, gift_message="a" * 201)
+    with pytest.raises(GiftMessageTooLong):
+        OrderService(db, payment).place(request)
+    assert payment.calls == []
+    assert _order_count(db) == 0
+    assert _stock(db, "TEST-1") == 5
+
+
+def test_regular_order_discards_gift_message_even_if_over_limit(db):
+    order = OrderService(db, SpyPayment()).place(
+        _request(gift_message="a" * 201)
+    ).order
+    db.refresh(order)
+    assert order.is_gift is False
+    assert order.gift_message == ""
