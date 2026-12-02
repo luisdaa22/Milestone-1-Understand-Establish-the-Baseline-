@@ -113,7 +113,8 @@ class OrderService:
         if not all(required):
             raise MissingCustomerData()
 
-        gift_message = request.gift_message.strip() if request.is_gift else ""
+        is_gift = bool(request.is_gift)
+        gift_message = request.gift_message.strip() if is_gift else ""
         if len(gift_message) > 200:
             raise GiftMessageTooLong("Gift message must be 200 characters or fewer.")
 
@@ -138,7 +139,7 @@ class OrderService:
             total_cents=total,
             payment_reference=payment_reference,
             status="confirmed",
-            is_gift=request.is_gift,
+            is_gift=is_gift,
             gift_message=gift_message,
         )
         self.db.add(order)
