@@ -176,3 +176,12 @@ def test_regular_order_discards_gift_message_even_if_over_limit(db):
     db.refresh(order)
     assert order.is_gift is False
     assert order.gift_message == ""
+
+
+def test_accepts_checkbox_gift_value(db):
+    order = OrderService(db, SpyPayment()).place(
+        _request(is_gift="on", gift_message="hi")
+    ).order
+    db.refresh(order)
+    assert order.is_gift is True
+    assert order.gift_message == "hi"
