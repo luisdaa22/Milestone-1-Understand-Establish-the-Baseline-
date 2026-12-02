@@ -18,6 +18,11 @@
     {% endfor %}
   </fieldset>
   <label id="address-field">Shipping address<textarea name="shipping_address" rows="4"></textarea><small>Required for shipping. Not needed for Store pickup.</small></label>
+  <fieldset class="fulfillment-options gift-options">
+    <legend>Gift</legend>
+    <label class="option-row"><input type="checkbox" name="is_gift" value="yes"><span>This order is a gift</span></label>
+    <label>Gift message (optional)<textarea name="gift_message" rows="2" maxlength="{{ gift_message_max }}"></textarea><small>Up to {{ gift_message_max }} characters. Only used when the order is a gift.</small></label>
+  </fieldset>
   <label>Test payment token<input required name="payment_token" value="tok_success"><small>Use <code>tok_fail</code> to simulate a declined payment.</small></label>
   <button>Place order</button>
 </form>

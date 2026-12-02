@@ -17,6 +17,7 @@ from .fulfillment import get_option
 from .models import Order, OrderItem, Product
 
 STOREFRONT = "storefront"
+GIFT_MESSAGE_MAX = 200
 
 
 class OrderError(Exception):
@@ -115,8 +116,8 @@ class OrderService:
 
         is_gift = bool(request.is_gift)
         gift_message = request.gift_message.strip() if is_gift else ""
-        if len(gift_message) > 200:
-            raise GiftMessageTooLong("Gift message must be 200 characters or fewer.")
+        if len(gift_message) > GIFT_MESSAGE_MAX:
+            raise GiftMessageTooLong(f"Gift message must be {GIFT_MESSAGE_MAX} characters or fewer.")
 
         lines = self._resolve_lines(request.lines)
         for product, quantity in lines:
