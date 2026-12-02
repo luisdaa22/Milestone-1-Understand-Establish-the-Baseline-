@@ -5,7 +5,9 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from ..db import get_session
 from ..fulfillment import DEFAULT_OPTION, FULFILLMENT_OPTIONS, get_option
 from ..ordering import (
+    GIFT_MESSAGE_MAX,
     EmptyOrder,
+    GiftMessageTooLong,
     InsufficientStock,
     InvalidFulfillment,
     MissingCustomerData,
@@ -37,6 +39,7 @@ def checkout_form():
         subtotal_cents=subtotal,
         shipping_cents=default_option.price_cents,
         total_cents=subtotal + default_option.price_cents,
+        gift_message_max=GIFT_MESSAGE_MAX,
     )
 
 
@@ -51,6 +54,8 @@ def place_order():
         fulfillment_code=request.form.get("fulfillment_option", DEFAULT_OPTION),
         lines=tuple(OrderLine(line.product.sku, line.quantity) for line in lines),
         payment_token=request.form.get("payment_token", ""),
+        is_gift="is_gift" in request.form,
+        gift_message=request.form.get("gift_message", ""),
     )
 
     try:
@@ -63,6 +68,9 @@ def place_order():
         return redirect(url_for("checkout.checkout_form"))
     except MissingCustomerData:
         flash("Please complete all checkout fields.", "error")
+        return redirect(url_for("checkout.checkout_form"))
+    except GiftMessageTooLong:
+        flash(f"Gift message must be {GIFT_MESSAGE_MAX} characters or fewer.", "error")
         return redirect(url_for("checkout.checkout_form"))
     except InsufficientStock as error:
         flash(f"Not enough stock for {error.product_name}.", "error")
